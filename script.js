@@ -94,7 +94,7 @@ function startGlobalAlarm() {
   playAlarm();
   globalAlarmIntervalId = setInterval(() => {
     playAlarm();
-  }, 1800);
+  }, 2800);
 }
 
 function stopGlobalAlarm() {

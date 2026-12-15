@@ -65,8 +65,8 @@ function playChimeNote(context, frequency, startTime, velocity) {
   overtone.stop(startTime + 1.2);
 }
 
-async function playAlarm() {
-  const context = ensureAudioContext();
+function playAlarmBeep(context, frequency, startTime, duration) {   const oscillator = context.createOscillator();   const gain = context.createGain();    oscillator.type = 'square';   oscillator.frequency.setValueAtTime(frequency, startTime);    gain.gain.setValueAtTime(0.0001, startTime);   gain.gain.linearRampToValueAtTime(0.28, startTime + 0.015);   gain.gain.setValueAtTime(0.28, startTime + duration - 0.035);   gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);    oscillator.connect(gain);   gain.connect(context.destination);   oscillator.start(startTime);   oscillator.stop(startTime + duration); }  async function playAlarm() {
+  const context = ensureAudioContext();    if (!context) {     return;   }    if (context.state === 'suspended') {     await context.resume();   }    const pattern = [880, 880, 880, 660, 660, 660];   let cursor = context.currentTime + 0.02;    pattern.forEach((frequency) => {     playAlarmBeep(context, frequency, cursor, 0.22);     cursor += 0.32;   });    return;
 
   if (!context) {
     return;

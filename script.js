@@ -27,44 +27,6 @@ function ensureAudioContext() {
   return audioContext;
 }
 
-const chimeScale = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5];
-
-function playChimeNote(context, frequency, startTime, velocity) {
-  const fundamental = context.createOscillator();
-  const overtone = context.createOscillator();
-  const gain = context.createGain();
-  const overtoneGain = context.createGain();
-  const filter = context.createBiquadFilter();
-
-  filter.type = 'lowpass';
-  filter.frequency.value = 6000;
-
-  fundamental.type = 'sine';
-  fundamental.frequency.setValueAtTime(frequency, startTime);
-
-  overtone.type = 'sine';
-  overtone.frequency.setValueAtTime(frequency * 2.76, startTime);
-
-  gain.gain.setValueAtTime(0.0001, startTime);
-  gain.gain.linearRampToValueAtTime(velocity, startTime + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 1.8);
-
-  overtoneGain.gain.setValueAtTime(0.0001, startTime);
-  overtoneGain.gain.linearRampToValueAtTime(velocity * 0.25, startTime + 0.01);
-  overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 1.2);
-
-  fundamental.connect(gain);
-  overtone.connect(overtoneGain);
-  gain.connect(filter);
-  overtoneGain.connect(filter);
-  filter.connect(context.destination);
-
-  fundamental.start(startTime);
-  overtone.start(startTime);
-  fundamental.stop(startTime + 1.8);
-  overtone.stop(startTime + 1.2);
-}
-
 async function playAlarm() {
   const context = ensureAudioContext();
 
@@ -76,13 +38,22 @@ async function playAlarm() {
     await context.resume();
   }
 
-  const noteCount = 4 + Math.floor(Math.random() * 2);
-  let cursor = context.currentTime + 0.02;
+  const startTime = context.currentTime + 0.02;
+  for (let index = 0; index < 4; index += 1) {
+    const time = startTime + index * 0.25;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
 
-  for (let index = 0; index < noteCount; index += 1) {
-    const frequency = chimeScale[Math.floor(Math.random() * chimeScale.length)];
-    playChimeNote(context, frequency, cursor, 0.5 + Math.random() * 0.2);
-    cursor += 0.12 + Math.random() * 0.1;
+    oscillator.type = 'square';
+    oscillator.frequency.setValueAtTime(880, time);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.25, time + 0.01);
+    gain.gain.setValueAtTime(0.25, time + 0.16);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(time);
+    oscillator.stop(time + 0.18);
   }
 }
 
